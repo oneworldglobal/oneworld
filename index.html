@@ -102,7 +102,38 @@ async function logout(){
 function searchListings(){
  document.getElementById('listings').textContent=
  "Search: "+document.getElementById('search').value;
+}async function loadListings(){
+ const {data,error}=await db
+  .from('listings')
+  .select('id,title,description,price,created_at')
+  .order('created_at',{ascending:false});
+
+ const area=document.getElementById('listings');
+
+ if(error){
+  area.textContent='Could not load listings: '+error.message;
+  return;
+ }
+
+ area.innerHTML='';
+
+ if(!data || data.length===0){
+  area.textContent='No listings yet. Be the first to advertise!';
+  return;
+ }
+
+ data.forEach(item=>{
+  const card=document.createElement('div');
+  card.className='card';
+  card.innerHTML=
+   '<h3>'+item.title+'</h3>'+
+   '<p>'+item.description+'</p>'+
+   '<strong>Price: '+item.price+'</strong>';
+  area.appendChild(card);
+ });
 }
+
+loadListings();
 </script>
 </body>
 </html>
