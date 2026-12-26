@@ -187,28 +187,22 @@ function showPost(){
  hide('myListings');
 }
 
+
 async function loadCategories(){
  const select=document.getElementById('adCategory');
  select.innerHTML='<option value="">Loading categories...</option>';
 
  const {data,error}=await db
   .from('categories')
-  .select('id,name');
+  .select('id,name')
+  .order('name');
 
  if(error){
   select.innerHTML='<option value="">Category error</option>';
   console.log('Category error:',error);
   alert(error.message);
   return;
- } select.innerHTML='<option value="">Choose category</option>';
-
- (data||[]).forEach(item=>{
-  const option=document.createElement('option');
-  option.value=item.id;
-  option.textContent=item.name;
-  select.appendChild(option);
- });
-}
+ }
 
  select.innerHTML='<option value="">Choose category</option>';
 
@@ -219,6 +213,7 @@ async function loadCategories(){
   select.appendChild(option);
  });
 }
+
 
 
 async function loadTowns(){
