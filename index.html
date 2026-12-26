@@ -9,28 +9,30 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f3f6f9;color:#172b40}
 header{background:#123b63;color:white;padding:24px;text-align:center}
-header h1{margin:0;font-size:32px}
 nav{background:#092944;padding:14px;text-align:center}
 nav a{color:white;text-decoration:none;margin:10px}
 main{max-width:750px;margin:auto;padding:20px}
 .card{background:white;padding:20px;margin:16px 0;border-radius:12px;box-shadow:0 2px 8px #ddd}
 input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px}
-button{background:#123b63;color:white;border:0;padding:13px 20px;border-radius:7px;margin:5px;cursor:pointer}
-.hidden{display:none}
+button{background:#123b63;color:white;border:0;padding:13px 20px;border-radius:7px;margin:5px}
 footer{text-align:center;padding:25px;background:#092944;color:white}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🌍 ONEWORLD</h1>
 <p>One World. One Marketplace.</p>
 </header>
+
 <nav>
 <a href="#home">Home</a>
 <a href="#market">Marketplace</a>
 <a href="#account">Account</a>
 </nav>
+
 <main>
+
 <section id="home" class="card">
 <h2>Welcome to ONEWORLD</h2>
 <p>Connect. Discover. Grow.</p>
@@ -42,10 +44,10 @@ footer{text-align:center;padding:25px;background:#092944;color:white}
 <h2>Join ONEWORLD</h2>
 <input id="email" type="email" placeholder="Email address">
 <input id="password" type="password" placeholder="Password">
-<button onclick="register()">Create account</button>
-<button onclick="login()">Log in</button>
+<button onclick="register()">Create Account</button>
+<button onclick="login()">Login</button>
+<button onclick="logout()">Logout</button>
 <p id="message"></p>
-<button onclick="logout()">Log out</button>
 </section>
 
 <section id="market" class="card">
@@ -63,9 +65,10 @@ footer{text-align:center;padding:25px;background:#092944;color:white}
 <h2>Advertise with ONEWORLD</h2>
 <p>Connect with customers and grow your business.</p>
 </section>
-</main>
-<footer>ONEWORLD © 2026</footer>
 
+</main>
+
+<footer>ONEWORLD © 2026</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -78,68 +81,91 @@ const db = window.supabase.createClient(
 );
 
 async function register(){
-  const {error} = await db.auth.signUp({
-    email: document.getElementById('email').value,
-    password: document.getElementById('password').value
-  });
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  const {error} = await db.auth.signUp({email,password});
+
   document.getElementById('message').textContent =
-    error ? error.message : "Registration submitted. Check your email.";
+    error ? error.message : "Registration successful. Check your email.";
 }
 
 async function login(){
-  const {error} = await db.auth.signInWithPassword({
-    email: document.getElementById('email').value,
-    password: document.getElementById('password').value
-  });
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  const {error} = await db.auth.signInWithPassword({email,password});
+
   document.getElementById('message').textContent =
     error ? error.message : "Welcome to ONEWORLD!";
 }
 
 async function logout(){
   const {error} = await db.auth.signOut();
+
   document.getElementById('message').textContent =
     error ? error.message : "Logged out.";
 }
 
-function searchListings(){
-  document.getElementById('listings').textContent =
-    "Search: " + document.getElementById('search').value;
-}
+let allListings = [];
 
 async function loadListings(){
+  const area = document.getElementById('listings');
+
   const {data,error} = await db
     .from('listings')
     .select('id,title,description,price,created_at')
     .order('created_at',{ascending:false});
 
-  const area = document.getElementById('listings');
-
   if(error){
-    area.textContent = 'Could not load listings: ' + error.message;
+    area.textContent = "Could not load listings: " + error.message;
     return;
   }
 
-  area.innerHTML = '';
+  allListings = data || [];
+  displayListings(allListings);
+}
 
-  if(!data || data.length === 0){
-    area.textContent = 'No listings yet. Be the first to advertise!';
+function displayListings(items){
+  const area = document.getElementById('listings');
+  area.replaceChildren();
+
+  if(items.length === 0){
+    area.textContent = "No listings yet. Be the first to advertise!";
     return;
   }
 
-  data.forEach(item=>{
+  items.forEach(item=>{
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML =
-      '<h3>'+item.title+'</h3>'+
-      '<p>'+item.description+'</p>'+
-      '<strong>Price: '+item.price+'</strong>';
+
+    const title = document.createElement('h3');
+    title.textContent = item.title || '';
+
+    const description = document.createElement('p');
+    description.textContent = item.description || '';
+
+    const price = document.createElement('strong');
+    price.textContent = 'Price: ' + (item.price ?? '');
+
+    card.append(title,description,price);
     area.appendChild(card);
   });
+}
+
+function searchListings(){
+  const term = document.getElementById('search').value.toLowerCase();
+
+  const results = allListings.filter(item =>
+    (item.title || '').toLowerCase().includes(term) ||
+    (item.description || '').toLowerCase().includes(term)
+  );
+
+  displayListings(results);
 }
 
 loadListings();
 </script>
 
-</script>
 </body>
 </html>
