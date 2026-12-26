@@ -66,74 +66,80 @@ footer{text-align:center;padding:25px;background:#092944;color:white}
 </main>
 <footer>ONEWORLD © 2026</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-const SUPABASE_URL = "https://obpzfwmcxbpblrsbnbor.supabase.co"
 
-const SUPABASE_KEY sb_publishable_MJmP3jlJTVe6UvUEWIZO8Q_mslAoVc4= 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://obpzfwmcxbpblrsbnbor.supabase.co";
+const SUPABASE_KEY = "sb_publishable_MJmP3jlJTVe6UvUEWIZO8Q_mslAoVc4";
 
 const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
 async function register(){
- const {error}=await db.auth.signUp({
-  email:document.getElementById('email').value,
-  password:document.getElementById('password').value
- });
- document.getElementById('message').textContent=
- error ? error.message : "Registration submitted. Check your email.";
+  const {error} = await db.auth.signUp({
+    email: document.getElementById('email').value,
+    password: document.getElementById('password').value
+  });
+  document.getElementById('message').textContent =
+    error ? error.message : "Registration submitted. Check your email.";
 }
 
 async function login(){
- const {error}=await db.auth.signInWithPassword({
-  email:document.getElementById('email').value,
-  password:document.getElementById('password').value
- });
- document.getElementById('message').textContent=
- error ? error.message : "Welcome to ONEWORLD!";
+  const {error} = await db.auth.signInWithPassword({
+    email: document.getElementById('email').value,
+    password: document.getElementById('password').value
+  });
+  document.getElementById('message').textContent =
+    error ? error.message : "Welcome to ONEWORLD!";
 }
 
 async function logout(){
- await db.auth.signOut();
- document.getElementById('message').textContent="Logged out.";
+  const {error} = await db.auth.signOut();
+  document.getElementById('message').textContent =
+    error ? error.message : "Logged out.";
 }
 
 function searchListings(){
- document.getElementById('listings').textContent=
- "Search: "+document.getElementById('search').value;
-}async function loadListings(){
- const {data,error}=await db
-  .from('listings')
-  .select('id,title,description,price,created_at')
-  .order('created_at',{ascending:false});
+  document.getElementById('listings').textContent =
+    "Search: " + document.getElementById('search').value;
+}
 
- const area=document.getElementById('listings');
+async function loadListings(){
+  const {data,error} = await db
+    .from('listings')
+    .select('id,title,description,price,created_at')
+    .order('created_at',{ascending:false});
 
- if(error){
-  area.textContent='Could not load listings: '+error.message;
-  return;
- }
+  const area = document.getElementById('listings');
 
- area.innerHTML='';
+  if(error){
+    area.textContent = 'Could not load listings: ' + error.message;
+    return;
+  }
 
- if(!data || data.length===0){
-  area.textContent='No listings yet. Be the first to advertise!';
-  return;
- }
+  area.innerHTML = '';
 
- data.forEach(item=>{
-  const card=document.createElement('div');
-  card.className='card';
-  card.innerHTML=
-   '<h3>'+item.title+'</h3>'+
-   '<p>'+item.description+'</p>'+
-   '<strong>Price: '+item.price+'</strong>';
-  area.appendChild(card);
- });
+  if(!data || data.length === 0){
+    area.textContent = 'No listings yet. Be the first to advertise!';
+    return;
+  }
+
+  data.forEach(item=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      '<h3>'+item.title+'</h3>'+
+      '<p>'+item.description+'</p>'+
+      '<strong>Price: '+item.price+'</strong>';
+    area.appendChild(card);
+  });
 }
 
 loadListings();
+</script>
+
 </script>
 </body>
 </html>
