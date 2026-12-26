@@ -200,7 +200,15 @@ async function loadCategories(){
   console.log('Category error:',error);
   alert(error.message);
   return;
- }
+ } select.innerHTML='<option value="">Choose category</option>';
+
+ (data||[]).forEach(item=>{
+  const option=document.createElement('option');
+  option.value=item.id;
+  option.textContent=item.name;
+  select.appendChild(option);
+ });
+}
 
  select.innerHTML='<option value="">Choose category</option>';
 
