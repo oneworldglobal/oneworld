@@ -7,165 +7,154 @@
 <title>ONEWORLD Marketplace</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f3f6f9;color:#172b40}
-header{background:#123b63;color:white;padding:24px;text-align:center}
-nav{background:#092944;padding:14px;text-align:center}
-nav a{color:white;text-decoration:none;margin:10px}
-main{max-width:750px;margin:auto;padding:20px}
-.card{background:white;padding:20px;margin:16px 0;border-radius:12px;box-shadow:0 2px 8px #ddd}
-input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px}
-button{background:#123b63;color:white;border:0;padding:13px 20px;border-radius:7px;margin:5px}
-footer{text-align:center;padding:25px;background:#092944;color:white}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8f4;color:#20352a}
+header{background:#14532d;color:white;text-align:center;padding:25px 12px}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0}
+nav{background:#0b3520;padding:12px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-weight:bold}
+main{max-width:1000px;margin:auto;padding:16px}
+section{background:white;padding:18px;margin:16px 0;border-radius:12px;box-shadow:0 2px 8px #00000012}
+h2{color:#166534}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5cb;border-radius:7px;font-size:16px}
+button{background:#15803d;color:white;border:0;border-radius:7px;padding:12px 18px;margin:5px 3px;font-size:15px;font-weight:bold}
+button:hover{background:#166534}
+.category-grid,.listing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.category{background:#e7f5e9;padding:14px;border-radius:8px;text-align:center;font-weight:bold;color:#166534}
+.card{border:1px solid #dce8dc;padding:14px;border-radius:9px;margin:10px 0}
+#message{font-weight:bold;color:#166534}
+footer{text-align:center;background:#14532d;color:white;padding:18px;margin-top:25px}
 </style>
 </head>
 <body>
 
-<header>
-<h1>🌍 ONEWORLD</h1>
-<p>One World. One Marketplace.</p>
+<header id="home">
+<h1>ONEWORLD</h1>
+<p>Welcome to ONEWORLD Marketplace</p>
+<p>Buy • Sell • Connect</p>
 </header>
 
 <nav>
 <a href="#home">Home</a>
 <a href="#market">Marketplace</a>
-<a href="#account">Join ONEWORLD</a>
+<a href="#categories">Categories</a>
+<a href="#account">Join / Login</a>
 </nav>
 
 <main>
-
-<section id="home" class="card">
+<section>
 <h2>Welcome to ONEWORLD</h2>
-<p>Connect. Discover. Grow.</p>
-<input id="search" placeholder="Search products and services">
-<button onclick="searchListings()">Search</button>
+<p>A marketplace connecting people and businesses across South Africa.</p>
 </section>
 
-<section id="account" class="card">
-<h2>Join ONEWORLD</h2>
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password">
-<button onclick="register()">Create Account</button>
-<button onclick="login()">Login</button>
-<button onclick="logout()">Logout</button>
-<p id="message"></p>
+<section id="categories">
+<h2>Marketplace Categories</h2>
+<div class="category-grid">
+<div class="category">General Goods</div>
+<div class="category">Vehicles</div>
+<div class="category">Property</div>
+<div class="category">Electronics</div>
+<div class="category">Clothing</div>
+<div class="category">Services</div>
+<div class="category">Food and Agriculture</div>
+<div class="category">Jobs</div>
+<div class="category">Digital Products</div>
+<div class="category">Community Services</div>
+</div>
 </section>
 
-<section id="market" class="card">
+<section id="market">
 <h2>Marketplace</h2>
-<p>Discover businesses, products and services.</p>
+<input id="search" type="search" placeholder="Search listings..." oninput="searchListings()">
 <div id="listings">Loading listings...</div>
 </section>
 
-<section class="card">
-<h2>Explore your community</h2>
-<p>Bredasdorp • Struisbaai • Napier • Elim • Cape Agulhas</p>
+<section id="account">
+<h2>Join ONEWORLD</h2>
+<p>Create an account or log in.</p>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button type="button" onclick="register()">Create Account</button>
+<button type="button" onclick="login()">Login</button>
+<button type="button" onclick="logout()">Logout</button>
+<p id="message"></p>
 </section>
-
-<section class="card">
-<h2>Advertise with ONEWORLD</h2>
-<p>Connect with customers and grow your business.</p>
-</section>
-
 </main>
 
-<footer>ONEWORLD © 2026</footer>
+<footer>
+<p>ONEWORLD Marketplace</p>
+<p>Connecting South Africa, one community at a time.</p>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://obpzfwmcxbpblrsbnbor.supabase.co";
 const SUPABASE_KEY = "sb_publishable_MJmP3jlJTVe6UvUEWIZO8Q_mslAoVc4";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 async function register(){
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-
-  const {error} = await db.auth.signUp({email,password});
-
-  document.getElementById('message').textContent =
-    error ? error.message : "Registration successful. Check your email.";
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const message=document.getElementById('message');
+ if(!email||!password){message.textContent="Enter your email and password.";return;}
+ const {error}=await db.auth.signUp({email,password});
+ message.textContent=error?error.message:"Registration submitted. Check your email if confirmation is required.";
 }
 
 async function login(){
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-
-  const {error} = await db.auth.signInWithPassword({email,password});
-
-  document.getElementById('message').textContent =
-    error ? error.message : "Welcome to ONEWORLD!";
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const message=document.getElementById('message');
+ if(!email||!password){message.textContent="Enter your email and password.";return;}
+ const {error}=await db.auth.signInWithPassword({email,password});
+ message.textContent=error?error.message:"Welcome to ONEWORLD!";
 }
 
 async function logout(){
-  const {error} = await db.auth.signOut();
-
-  document.getElementById('message').textContent =
-    error ? error.message : "Logged out.";
+ const {error}=await db.auth.signOut();
+ document.getElementById('message').textContent=error?error.message:"You are logged out.";
 }
 
-let allListings = [];
+let allListings=[];
 
 async function loadListings(){
-  const area = document.getElementById('listings');
-
-  const {data,error} = await db
-    .from('listings')
-    .select('id,title,description,price,created_at')
-    .order('created_at',{ascending:false});
-
-  if(error){
-    area.textContent = "Could not load listings: " + error.message;
-    return;
-  }
-
-  allListings = data || [];
-  displayListings(allListings);
+ const area=document.getElementById('listings');
+ const {data,error}=await db.from('listings')
+ .select('id,title,description,price,created_at')
+ .order('created_at',{ascending:false});
+ if(error){area.textContent="Listings could not load: "+error.message;return;}
+ allListings=data||[];
+ displayListings(allListings);
 }
 
 function displayListings(items){
-  const area = document.getElementById('listings');
-  area.replaceChildren();
-
-  if(items.length === 0){
-    area.textContent = "No listings yet. Be the first to advertise!";
-    return;
-  }
-
-  items.forEach(item=>{
-    const card = document.createElement('div');
-    card.className = 'card';
-
-    const title = document.createElement('h3');
-    title.textContent = item.title || '';
-
-    const description = document.createElement('p');
-    description.textContent = item.description || '';
-
-    const price = document.createElement('strong');
-    price.textContent = 'Price: ' + (item.price ?? '');
-
-    card.append(title,description,price);
-    area.appendChild(card);
-  });
+ const area=document.getElementById('listings');
+ area.replaceChildren();
+ if(items.length===0){area.textContent="No listings yet. Be the first to advertise!";return;}
+ items.forEach(item=>{
+  const card=document.createElement('div');
+  card.className='card';
+  const title=document.createElement('h3');
+  title.textContent=item.title||'';
+  const description=document.createElement('p');
+  description.textContent=item.description||'';
+  const price=document.createElement('strong');
+  price.textContent='Price: '+(item.price??'Not specified');
+  card.append(title,description,price);
+  area.appendChild(card);
+ });
 }
 
 function searchListings(){
-  const term = document.getElementById('search').value.toLowerCase();
-
-  const results = allListings.filter(item =>
-    (item.title || '').toLowerCase().includes(term) ||
-    (item.description || '').toLowerCase().includes(term)
-  );
-
-  displayListings(results);
+ const term=document.getElementById('search').value.toLowerCase();
+ const results=allListings.filter(item=>
+  (item.title||'').toLowerCase().includes(term)||
+  (item.description||'').toLowerCase().includes(term)
+ );
+ displayListings(results);
 }
 
 loadListings();
 </script>
-
 </body>
 </html>
