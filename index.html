@@ -9,21 +9,20 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f8f4;color:#20352a}
 header{background:#14532d;color:white;text-align:center;padding:25px 12px}
-header h1{margin:0;font-size:30px}
-header p{margin:8px 0 0}
-nav{background:#0b3520;padding:12px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+nav{background:#0b3520;padding:13px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
 nav a{color:white;text-decoration:none;font-weight:bold}
-main{max-width:1000px;margin:auto;padding:16px}
-section{background:white;padding:18px;margin:16px 0;border-radius:12px;box-shadow:0 2px 8px #00000012}
+main{max-width:950px;margin:auto;padding:15px}
+section{background:white;padding:18px;margin:15px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
 h2{color:#166534}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5cb;border-radius:7px;font-size:16px}
-button{background:#15803d;color:white;border:0;border-radius:7px;padding:12px 18px;margin:5px 3px;font-size:15px;font-weight:bold}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd8cc;border-radius:7px;font-size:16px}
+button{background:#15803d;color:white;border:0;border-radius:7px;padding:12px 17px;margin:5px 3px;font-size:15px;font-weight:bold}
 button:hover{background:#166534}
-.category-grid,.listing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .category{background:#e7f5e9;padding:14px;border-radius:8px;text-align:center;font-weight:bold;color:#166534}
-.card{border:1px solid #dce8dc;padding:14px;border-radius:9px;margin:10px 0}
+.card{border:1px solid #dce8dc;padding:13px;border-radius:9px;margin:10px 0}
+.hidden{display:none}
 #message{font-weight:bold;color:#166534}
-footer{text-align:center;background:#14532d;color:white;padding:18px;margin-top:25px}
+footer{text-align:center;background:#14532d;color:white;padding:18px}
 </style>
 </head>
 <body>
@@ -36,9 +35,10 @@ footer{text-align:center;background:#14532d;color:white;padding:18px;margin-top:
 
 <nav>
 <a href="#home">Home</a>
-<a href="#market">Marketplace</a>
 <a href="#categories">Categories</a>
+<a href="#market">Marketplace</a>
 <a href="#account">Join / Login</a>
+<a href="#dashboard">My Account</a>
 </nav>
 
 <main>
@@ -48,7 +48,7 @@ footer{text-align:center;background:#14532d;color:white;padding:18px;margin-top:
 </section>
 
 <section id="categories">
-<h2>Marketplace Categories</h2>
+<h2>Our Categories</h2>
 <div class="category-grid">
 <div class="category">General Goods</div>
 <div class="category">Vehicles</div>
@@ -63,21 +63,49 @@ footer{text-align:center;background:#14532d;color:white;padding:18px;margin-top:
 </div>
 </section>
 
-<section id="market">
-<h2>Marketplace</h2>
-<input id="search" type="search" placeholder="Search listings..." oninput="searchListings()">
-<div id="listings">Loading listings...</div>
-</section>
-
 <section id="account">
 <h2>Join ONEWORLD</h2>
-<p>Create an account or log in.</p>
 <input id="email" type="email" placeholder="Email address">
 <input id="password" type="password" placeholder="Password">
 <button type="button" onclick="register()">Create Account</button>
 <button type="button" onclick="login()">Login</button>
-<button type="button" onclick="logout()">Logout</button>
 <p id="message"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<h2>Member Dashboard</h2>
+<p id="memberEmail"></p>
+<button type="button" onclick="showPost()">Post an Advert</button>
+<button type="button" onclick="loadMyListings()">My Listings</button>
+<button type="button" onclick="logout()">Logout</button>
+</section>
+
+<section id="post" class="hidden">
+<h2>Post an Advert</h2>
+<input id="adTitle" placeholder="Advert title">
+<textarea id="adDescription" placeholder="Describe your product or service"></textarea>
+<input id="adPrice" type="number" min="0" step="0.01" placeholder="Price in Rands">
+<label for="adCategory">Category</label>
+<select id="adCategory">
+<option value="">Loading categories...</option>
+</select>
+<label for="adTown">Town</label>
+<select id="adTown">
+<option value="">Loading towns...</option>
+</select>
+<button type="button" onclick="postAdvert()">Publish Advert</button>
+<p id="postMessage"></p>
+</section>
+
+<section id="myListings" class="hidden">
+<h2>My Listings</h2>
+<div id="myListingResults">Loading...</div>
+</section>
+
+<section id="market">
+<h2>Marketplace</h2>
+<input id="search" type="search" placeholder="Search adverts..." oninput="searchListings()">
+<div id="listings">Loading listings...</div>
 </section>
 </main>
 
@@ -88,41 +116,170 @@ footer{text-align:center;background:#14532d;color:white;padding:18px;margin-top:
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://obpzfwmcxbpblrsbnbor.supabase.co";
-const SUPABASE_KEY = "sb_publishable_MJmP3jlJTVe6UvUEWIZO8Q_mslAoVc4";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL="https://obpzfwmcxbpblrsbnbor.supabase.co";
+const SUPABASE_KEY="sb_publishable_MJmP3jlJTVe6UvUEWIZO8Q_mslAoVc4";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let allListings=[];
+
+function show(id){
+ document.getElementById(id).classList.remove('hidden');
+}
+function hide(id){
+ document.getElementById(id).classList.add('hidden');
+}
+function message(id,text){
+ document.getElementById(id).textContent=text;
+}
 
 async function register(){
  const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
- const message=document.getElementById('message');
- if(!email||!password){message.textContent="Enter your email and password.";return;}
- const {error}=await db.auth.signUp({email,password});
- message.textContent=error?error.message:"Registration submitted. Check your email if confirmation is required.";
+ if(!email||!password){message('message','Enter your email and password.');return;}
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error){message('message',error.message);return;}
+ if(data.session){
+  currentUser=data.user;
+  showDashboard();
+  message('message','Your account is ready!');
+ }else{
+  message('message','Account created. Please log in.');
+ }
 }
 
 async function login(){
  const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
- const message=document.getElementById('message');
- if(!email||!password){message.textContent="Enter your email and password.";return;}
- const {error}=await db.auth.signInWithPassword({email,password});
- message.textContent=error?error.message:"Welcome to ONEWORLD!";
+ if(!email||!password){message('message','Enter your email and password.');return;}
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){message('message',error.message);return;}
+ currentUser=data.user;
+ message('message','Welcome to ONEWORLD!');
+ showDashboard();
 }
 
 async function logout(){
- const {error}=await db.auth.signOut();
- document.getElementById('message').textContent=error?error.message:"You are logged out.";
+ await db.auth.signOut();
+ currentUser=null;
+ hide('dashboard');
+ hide('post');
+ hide('myListings');
+ show('account');
+ message('message','You are logged out.');
 }
 
-let allListings=[];
+function showDashboard(){
+ hide('account');
+ show('dashboard');
+ hide('post');
+ hide('myListings');
+ document.getElementById('memberEmail').textContent=
+  'Welcome, '+(currentUser.email||'Member')+'!';
+ loadCategories();
+ loadTowns();
+}
+
+function showPost(){
+ if(!currentUser){message('message','Please log in first.');return;}
+ show('dashboard');
+ show('post');
+ hide('myListings');
+}
+
+async function loadCategories(){
+ const select=document.getElementById('adCategory');
+ const {data,error}=await db.from('categories').select('id,name').order('name');
+ if(error){select.innerHTML='<option value="">Could not load categories</option>';return;}
+ select.innerHTML='<option value="">Choose category</option>';
+ (data||[]).forEach(item=>{
+  const option=document.createElement('option');
+  option.value=item.id;
+  option.textContent=item.name;
+  select.appendChild(option);
+ });
+}
+
+async function loadTowns(){
+ const select=document.getElementById('adTown');
+ const {data,error}=await db.from('towns').select('id,name').order('name');
+ if(error){select.innerHTML='<option value="">Could not load towns</option>';return;}
+ select.innerHTML='<option value="">Choose town</option>';
+ (data||[]).forEach(item=>{
+  const option=document.createElement('option');
+  option.value=item.id;
+  option.textContent=item.name;
+  select.appendChild(option);
+ });
+}
+
+async function postAdvert(){
+ if(!currentUser){message('postMessage','Please log in first.');return;}
+ const title=document.getElementById('adTitle').value.trim();
+ const description=document.getElementById('adDescription').value.trim();
+ const price=document.getElementById('adPrice').value;
+ const category=document.getElementById('adCategory').value;
+ const town=document.getElementById('adTown').value;
+
+ if(!title||!description||!category||!town){
+  message('postMessage','Please complete the title, description, category and town.');
+  return;
+ }
+
+ const {error}=await db.from('listings').insert({
+  title:title,
+  description:description,
+  price:price===''?null:Number(price),
+  category_id:category,
+  town_id:town,
+  user_id:currentUser.id
+ });
+
+ if(error){message('postMessage','Could not publish: '+error.message);return;}
+
+ message('postMessage','Your advert has been published!');
+ document.getElementById('adTitle').value='';
+ document.getElementById('adDescription').value='';
+ document.getElementById('adPrice').value='';
+ loadListings();
+ loadMyListings();
+}
+
+async function loadMyListings(){
+ if(!currentUser)return;
+ show('myListings');
+ hide('post');
+ const area=document.getElementById('myListingResults');
+ area.textContent='Loading your adverts...';
+
+ const {data,error}=await db.from('listings')
+  .select('id,title,description,price')
+  .eq('user_id',currentUser.id)
+  .order('created_at',{ascending:false});
+
+ if(error){area.textContent='Could not load your adverts: '+error.message;return;}
+ area.replaceChildren();
+ if(!data||data.length===0){area.textContent='You have not posted any adverts yet.';return;}
+ data.forEach(item=>{
+  const card=document.createElement('div');
+  card.className='card';
+  const title=document.createElement('h3');
+  title.textContent=item.title||'';
+  const description=document.createElement('p');
+  description.textContent=item.description||'';
+  const price=document.createElement('strong');
+  price.textContent='Price: R'+(item.price??'Not specified');
+  card.append(title,description,price);
+  area.appendChild(card);
+ });
+}
 
 async function loadListings(){
  const area=document.getElementById('listings');
  const {data,error}=await db.from('listings')
- .select('id,title,description,price,created_at')
- .order('created_at',{ascending:false});
- if(error){area.textContent="Listings could not load: "+error.message;return;}
+  .select('id,title,description,price,created_at')
+  .order('created_at',{ascending:false});
+ if(error){area.textContent='Could not load listings: '+error.message;return;}
  allListings=data||[];
  displayListings(allListings);
 }
@@ -130,7 +287,7 @@ async function loadListings(){
 function displayListings(items){
  const area=document.getElementById('listings');
  area.replaceChildren();
- if(items.length===0){area.textContent="No listings yet. Be the first to advertise!";return;}
+ if(items.length===0){area.textContent='No adverts yet. Be the first to advertise!';return;}
  items.forEach(item=>{
   const card=document.createElement('div');
   card.className='card';
@@ -139,7 +296,7 @@ function displayListings(items){
   const description=document.createElement('p');
   description.textContent=item.description||'';
   const price=document.createElement('strong');
-  price.textContent='Price: '+(item.price??'Not specified');
+  price.textContent='Price: R'+(item.price??'Not specified');
   card.append(title,description,price);
   area.appendChild(card);
  });
@@ -147,14 +304,21 @@ function displayListings(items){
 
 function searchListings(){
  const term=document.getElementById('search').value.toLowerCase();
- const results=allListings.filter(item=>
+ displayListings(allListings.filter(item=>
   (item.title||'').toLowerCase().includes(term)||
   (item.description||'').toLowerCase().includes(term)
- );
- displayListings(results);
+ ));
 }
 
-loadListings();
+async function start(){
+ const {data}=await db.auth.getSession();
+ if(data.session){
+  currentUser=data.session.user;
+  showDashboard();
+ }
+ loadListings();
+}
+start();
 </script>
 </body>
 </html>
