@@ -200,10 +200,15 @@ async function loadCategories(){
  });
 }
 
+
 async function loadTowns(){
  const select=document.getElementById('adTown');
- const {data,error}=await db.from('towns').select('id,name').order('name');
- if(error){select.innerHTML='<option value="">Could not load towns</option>';return;}
+ const {data,error}=await db.from('Towns').select('id,name').order('name');
+ if(error){
+  select.innerHTML='<option value="">Could not load towns</option>';
+  console.log(error);
+  return;
+ }
  select.innerHTML='<option value="">Choose town</option>';
  (data||[]).forEach(item=>{
   const option=document.createElement('option');
@@ -212,6 +217,7 @@ async function loadTowns(){
   select.appendChild(option);
  });
 }
+
 
 async function postAdvert(){
  if(!currentUser){message('postMessage','Please log in first.');return;}
