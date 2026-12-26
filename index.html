@@ -189,9 +189,21 @@ function showPost(){
 
 async function loadCategories(){
  const select=document.getElementById('adCategory');
- const {data,error}=await db.from('categories').select('id,name').order('name');
- if(error){select.innerHTML='<option value="">Could not load categories</option>';return;}
+ select.innerHTML='<option value="">Loading categories...</option>';
+
+ const {data,error}=await db
+  .from('categories')
+  .select('id,name');
+
+ if(error){
+  select.innerHTML='<option value="">Category error</option>';
+  console.log('Category error:',error);
+  alert(error.message);
+  return;
+ }
+
  select.innerHTML='<option value="">Choose category</option>';
+
  (data||[]).forEach(item=>{
   const option=document.createElement('option');
   option.value=item.id;
