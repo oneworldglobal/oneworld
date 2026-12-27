@@ -85,8 +85,20 @@ footer{text-align:center;background:#14532d;color:white;padding:18px}
 <input id="adTitle" placeholder="Advert title">
 <textarea id="adDescription" placeholder="Describe your product or service"></textarea>
 <input id="adPrice" type="number" min="0" step="0.01" placeholder="Price in Rands">
-<label for="adCategory">Category</label>
-<select id="adCategory">
+<label for="adCategory">Choose Category</label>
+<select id="adCategory" required>
+<option value="">Choose Category</option>
+<option value="General Goods">General Goods</option>
+<option value="Vehicles">Vehicles</option>
+<option value="Property">Property</option>
+<option value="Electronics">Electronics</option>
+<option value="Clothing">Clothing</option>
+<option value="Services">Services</option>
+<option value="Food and Agriculture">Food and Agriculture</option>
+<option value="Jobs">Jobs</option>
+<option value="Digital Products">Digital Products</option>
+<option value="Community Services">Community Services</option>
+</select>
 <option value="">Loading categories...</option>
 </select>
 <label for="adTown">Town</label>
