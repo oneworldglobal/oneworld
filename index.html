@@ -192,10 +192,22 @@ function showDashboard(){
 }
 
 function showPost(){
- if(!currentUser){message('message','Please log in first.');return;}
+ if(!currentUser){
+  message('message','Please log in first.');
+  show('account');
+  return;
+ }
+
  show('dashboard');
  show('post');
  hide('myListings');
+
+ loadCategories();
+ loadTowns();
+
+ document.getElementById('post').scrollIntoView({
+  behavior:'smooth'
+ });
 }
 
 
