@@ -420,23 +420,47 @@ async function loadListings(){
 }
 
 
+
 function displayListings(items){
  const area=document.getElementById('listings');
  area.replaceChildren();
- if(items.length===0){area.textContent='No adverts yet. Be the first to advertise!';return;}
+
+ if(items.length===0){
+  area.textContent='No adverts yet. Be the first to advertise!';
+  return;
+ }
+
  items.forEach(item=>{
   const card=document.createElement('div');
   card.className='card';
+
+  if(item.image_url){
+   const picture=document.createElement('img');
+   picture.src=item.image_url;
+   picture.alt=item.title||'Advert picture';
+   picture.style.width='100%';
+   picture.style.maxHeight='250px';
+   picture.style.objectFit='contain';
+   picture.style.borderRadius='10px';
+   picture.style.marginBottom='12px';
+
+   card.appendChild(picture);
+  }
+
   const title=document.createElement('h3');
   title.textContent=item.title||'';
+
   const description=document.createElement('p');
   description.textContent=item.description||'';
+
   const price=document.createElement('strong');
   price.textContent='Price: R'+(item.price??'Not specified');
+
   card.append(title,description,price);
   area.appendChild(card);
  });
 }
+
 
 function searchListings(){
  const term=document.getElementById('search').value.toLowerCase();
