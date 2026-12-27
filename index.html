@@ -85,6 +85,9 @@ footer{text-align:center;background:#14532d;color:white;padding:18px}
 <input id="adTitle" placeholder="Advert title">
 <textarea id="adDescription" placeholder="Describe your product or service"></textarea>
 <input id="adPrice" type="number" min="0" step="0.01" placeholder="Price in Rands">
+<label for="adImage">Advert Picture</label>
+<input id="adImage" type="file" accept="image/*">
+ step="0.01" placeholder="Price in Rands">
 <label for="adCategory">Choose Category</label>
 <select id="adCategory" required>
 <option value="">Choose Category</option>
@@ -264,37 +267,88 @@ async function loadTowns(){
 }
 
 
+
 async function postAdvert(){
- if(!currentUser){message('postMessage','Please log in first.');return;}
+ if(!currentUser){
+  message('postMessage','Please log in first.');
+  return;
+ }
+
  const title=document.getElementById('adTitle').value.trim();
  const description=document.getElementById('adDescription').value.trim();
  const price=document.getElementById('adPrice').value;
  const category=document.getElementById('adCategory').value;
  const town=document.getElementById('adTown').value;
+ const imageFile=document.getElementById('adImage').files[0];
 
  if(!title||!description||!category||!town){
   message('postMessage','Please complete the title, description, category and town.');
   return;
  }
 
- const {error}=await db.from('listings').insert({
-  title:title,
-  description:description,
-  price:price===''?null:Number(price),
-  category_id:category,
-  town_id:town,
-  user_id:currentUser.id
- });
+ if(imageFile && !imageFile.type.startsWith('image/')){
+  message('postMessage','Please choose an image file.');
+  return;
+ }
 
- if(error){message('postMessage','Could not publish: '+error.message);return;}
+ const {data:listing,error}=await db
+  .from('listings')
+  .insert({
+   title:title,
+   description:description,
+   price:price===''?null:Number(price),
+   category_id:category,
+   town_id:town,
+   user_id:currentUser.id
+  })
+  .select('id')
+  .single();
+
+ if(error){
+  message('postMessage','Could not publish: '+error.message);
+  return;
+ }
+
+ if(imageFile){
+  const safeName=imageFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const imagePath=currentUser.id+'/'+listing.id+'-'+Date.now()+'-'+safeName;
+
+  const {error:uploadError}=await db.storage
+   .from('listing-images')
+   .upload(imagePath,imageFile);
+
+  if(uploadError){
+   message('postMessage','Advert published, but picture upload failed: '+uploadError.message);
+   return;
+  }
+
+  const {data:urlData}=db.storage
+   .from('listing-images')
+   .getPublicUrl(imagePath);
+
+  const {error:imageError}=await db
+   .from('listings_images')
+   .insert({
+    listing_id:listing.id,
+    image_url:urlData.publicUrl,
+    image_path:imagePath
+   });
+
+  if(imageError){
+   message('postMessage','Advert published, but picture record failed: '+imageError.message);
+   return;
+  }
+ }
 
  message('postMessage','Your advert has been published!');
  document.getElementById('adTitle').value='';
  document.getElementById('adDescription').value='';
  document.getElementById('adPrice').value='';
+ document.getElementById('adImage').value='';
  loadListings();
  loadMyListings();
 }
+
 
 async function loadMyListings(){
  if(!currentUser)return;
