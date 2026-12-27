@@ -379,15 +379,46 @@ async function loadMyListings(){
  });
 }
 
+
 async function loadListings(){
  const area=document.getElementById('listings');
- const {data,error}=await db.from('listings')
+
+ const {data,error}=await db
+  .from('listings')
   .select('id,title,description,price,created_at')
   .order('created_at',{ascending:false});
- if(error){area.textContent='Could not load listings: '+error.message;return;}
+
+ if(error){
+  area.textContent='Could not load listings: '+error.message;
+  return;
+ }
+
  allListings=data||[];
+
+ const {data:images,error:imageError}=await db
+  .from('listings_images')
+  .select('listing_id,image_url');
+
+ if(imageError){
+  console.log('Image loading error:',imageError.message);
+ }
+
+ const imageMap={};
+
+ (images||[]).forEach(img=>{
+  if(img.image_url){
+   imageMap[img.listing_id]=img.image_url;
+  }
+ });
+
+ allListings=allListings.map(ad=>({
+  ...ad,
+  image_url:imageMap[ad.id]||''
+ }));
+
  displayListings(allListings);
 }
+
 
 function displayListings(items){
  const area=document.getElementById('listings');
