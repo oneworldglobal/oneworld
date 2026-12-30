@@ -380,6 +380,8 @@ async function loadMyListings(){
 }
 
 
+
+
 async function loadListings(){
  const area=document.getElementById('listings');
 
@@ -397,7 +399,7 @@ async function loadListings(){
 
  const {data:images,error:imageError}=await db
   .from('listings_images')
-  .select('listing_id,image_url');
+  .select('listing_id,image_url,image_path');
 
  if(imageError){
   console.log('Image loading error:',imageError.message);
@@ -406,8 +408,18 @@ async function loadListings(){
  const imageMap={};
 
  (images||[]).forEach(img=>{
-  if(img.image_url){
-   imageMap[img.listing_id]=img.image_url;
+  let url=img.image_url||'';
+
+  if(!url && img.image_path){
+   const result=db.storage
+    .from('listing-images')
+    .getPublicUrl(img.image_path);
+
+   url=result.data.publicUrl;
+  }
+
+  if(url){
+   imageMap[img.listing_id]=url;
   }
  });
 
