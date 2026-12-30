@@ -350,10 +350,13 @@ async function postAdvert(){
 }
 
 
+
 async function loadMyListings(){
  if(!currentUser)return;
+
  show('myListings');
  hide('post');
+
  const area=document.getElementById('myListingResults');
  area.textContent='Loading your adverts...';
 
@@ -362,22 +365,70 @@ async function loadMyListings(){
   .eq('user_id',currentUser.id)
   .order('created_at',{ascending:false});
 
- if(error){area.textContent='Could not load your adverts: '+error.message;return;}
+ if(error){
+  area.textContent='Could not load your adverts: '+error.message;
+  return;
+ }
+
+ const {data:images,error:imageError}=await db
+  .from('listings_images')
+  .select('listing_id,image_url,image_path');
+
+ if(imageError){
+  console.log('Image loading error:',imageError.message);
+ }
+
+ const imageMap={};
+
+ (images||[]).forEach(img=>{
+  let url=img.image_url||'';
+
+  if(!url && img.image_path){
+   url=db.storage.from('listing-images')
+    .getPublicUrl(img.image_path).data.publicUrl;
+  }
+
+  if(url) imageMap[img.listing_id]=url;
+ });
+
  area.replaceChildren();
- if(!data||data.length===0){area.textContent='You have not posted any adverts yet.';return;}
+
+ if(!data||data.length===0){
+  area.textContent='You have not posted any adverts yet.';
+  return;
+ }
+
  data.forEach(item=>{
   const card=document.createElement('div');
   card.className='card';
+
+  const imageUrl=imageMap[item.id];
+
+  if(imageUrl){
+   const picture=document.createElement('img');
+   picture.src=imageUrl;
+   picture.alt=item.title||'Advert picture';
+   picture.style.width='100%';
+   picture.style.maxHeight='250px';
+   picture.style.objectFit='contain';
+   picture.style.borderRadius='10px';
+   card.appendChild(picture);
+  }
+
   const title=document.createElement('h3');
   title.textContent=item.title||'';
+
   const description=document.createElement('p');
   description.textContent=item.description||'';
+
   const price=document.createElement('strong');
   price.textContent='Price: R'+(item.price??'Not specified');
+
   card.append(title,description,price);
   area.appendChild(card);
  });
 }
+
 
 
 
