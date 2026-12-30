@@ -351,6 +351,42 @@ async function postAdvert(){
 
 
 
+async function deleteListing(id){
+ if(!currentUser){
+  alert('Please log in first.');
+  return;
+ }
+
+ if(!confirm('Are you sure you want to delete this advert?')){
+  return;
+ }
+
+ const {error:imageError}=await db
+  .from('listings_images')
+  .delete()
+  .eq('listing_id',id);
+
+ if(imageError){
+  alert('Could not remove advert picture: '+imageError.message);
+  return;
+ }
+
+ const {error}=await db
+  .from('listings')
+  .delete()
+  .eq('id',id)
+  .eq('user_id',currentUser.id);
+
+ if(error){
+  alert('Could not delete advert: '+error.message);
+  return;
+ }
+
+ alert('Advert deleted successfully!');
+ await loadMyListings();
+ await loadListings();
+}
+
 async function loadMyListings(){
  if(!currentUser)return;
 
