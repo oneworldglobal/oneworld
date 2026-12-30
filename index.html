@@ -460,11 +460,19 @@ async function loadMyListings(){
   const price=document.createElement('strong');
   price.textContent='Price: R'+(item.price??'Not specified');
 
-  card.append(title,description,price);
-  area.appendChild(card);
- });
-}
+  
+const deleteButton=document.createElement('button');
+deleteButton.textContent='Delete Advert';
+deleteButton.style.background='#dc2626';
+deleteButton.style.color='white';
+deleteButton.style.padding='10px 16px';
+deleteButton.style.border='none';
+deleteButton.style.borderRadius='6px';
+deleteButton.style.marginTop='12px';
 
+deleteButton.onclick=()=>deleteListing(item.id);
+
+card.append(title,description,price,deleteButton);
 
 
 
