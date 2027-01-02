@@ -163,16 +163,38 @@ async function register(){
 }
 
 async function login(){
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
- if(!email||!password){message('message','Enter your email and password.');return;}
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){message('message',error.message);return;}
- currentUser=data.user;
- message('message','Welcome to ONEWORLD!');
- showDashboard();
-}
+ try {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
 
+  if(!email || !password){
+   message('message','Enter your email and password.');
+   return;
+  }
+
+  message('message','Logging in...');
+
+  const {data,error} = await db.auth.signInWithPassword({
+   email: email,
+   password: password
+  });
+
+  if(error){
+   message('message','Login error: ' + error.message);
+   return;
+  }
+
+  currentUser = data.user;
+
+  message('message','Welcome to ONEWORLD!');
+
+  showDashboard();
+
+ } catch(error) {
+  message('message','Something went wrong: ' + error.message);
+  console.error(error);
+ }
+}
 async function logout(){
  await db.auth.signOut();
  currentUser=null;
