@@ -409,6 +409,7 @@ async function deleteListing(id){
  await loadListings();
 }
 
+
 async function loadMyListings(){
  if(!currentUser)return;
 
@@ -428,13 +429,9 @@ async function loadMyListings(){
   return;
  }
 
- const {data:images,error:imageError}=await db
+ const {data:images}=await db
   .from('listings_images')
   .select('listing_id,image_url,image_path');
-
- if(imageError){
-  console.log('Image loading error:',imageError.message);
- }
 
  const imageMap={};
 
@@ -469,7 +466,6 @@ async function loadMyListings(){
    picture.style.width='100%';
    picture.style.maxHeight='250px';
    picture.style.objectFit='contain';
-   picture.style.borderRadius='10px';
    card.appendChild(picture);
   }
 
@@ -482,19 +478,18 @@ async function loadMyListings(){
   const price=document.createElement('strong');
   price.textContent='Price: R'+(item.price??'Not specified');
 
-  
-const deleteButton=document.createElement('button');
-deleteButton.textContent='Delete Advert';
-deleteButton.style.background='#dc2626';
-deleteButton.style.color='white';
-deleteButton.style.padding='10px 16px';
-deleteButton.style.border='none';
-deleteButton.style.borderRadius='6px';
-deleteButton.style.marginTop='12px';
+  const deleteButton=document.createElement('button');
+  deleteButton.textContent='Delete Advert';
+  deleteButton.style.background='#dc2626';
+  deleteButton.style.color='white';
 
-deleteButton.onclick=()=>deleteListing(item.id);
+  deleteButton.onclick=()=>deleteListing(item.id);
 
-card.append(title,description,price,deleteButton);
+  card.append(title,description,price,deleteButton);
+  area.appendChild(card);
+ });
+}
+
 
 
 
